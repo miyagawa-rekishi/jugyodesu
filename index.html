@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宮川の授業資料</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Shippori+Mincho+B1:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a2c);--ink:light-dark(#1d232d,#e8ebf0);--sub:light-dark(#5b6472,#a3adbd);--navy:light-dark(#1B3A6B,#16305a);--red:light-dark(#C0392B,#ec6a5c);--line:light-dark(#d9dde3,#2a3a55);--soft:light-dark(#eef1f5,#17243b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:800;line-height:1.15;margin:0}
+a{color:inherit}button,input{font:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:4px;border:1.5px solid var(--navy);background:var(--navy);color:#fff;font-weight:700;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn[disabled]{cursor:default;opacity:.55}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--navy);color:#fff}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:4px 24px;flex-wrap:wrap;padding-block:6px}
+.brand{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:19px;letter-spacing:.04em;text-decoration:none;padding-block:8px}
+.brand small{font-family:"BIZ UDPGothic",sans-serif;font-weight:400;font-size:13px;opacity:.75;margin-left:10px;letter-spacing:0}
+.tabs{display:flex;gap:4px}
+.tabs a{display:flex;align-items:center;min-height:44px;padding:0 16px;text-decoration:none;font-weight:700;border-bottom:3px solid transparent;opacity:.8}
+.tabs a[aria-current=page]{opacity:1;border-bottom-color:var(--red)}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#nihonshi">宮川の授業資料</a>
+    <nav class="tabs" aria-label="科目">
+      <a href="#nihonshi" id="tab-nihonshi">日本史探究</a>
+      <a href="#rekisou" id="tab-rekisou">歴史総合</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+.hero{border-bottom:1px solid var(--line);background:var(--soft)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:end;padding-top:clamp(28px,5vw,56px)}
+.hero-text{padding-bottom:clamp(28px,5vw,56px)}
+.grade{color:var(--sub);font-size:15px;margin:0 0 10px}
+.hero h1{font-size:clamp(36px,6vw,52px);line-height:1.05}
+.count{margin:14px 0 0;color:var(--sub);font-size:15px}
+.count b{color:var(--ink);font-size:20px;margin:0 2px}
+.latest{margin:24px 0 0;padding-top:18px;border-top:2px solid var(--ink)}
+.latest-label{font-size:14px;color:var(--red);font-weight:700;margin:0}
+.latest h2{font-size:clamp(22px,3vw,28px);margin:6px 0 16px;line-height:1.3}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.sheet{position:relative;height:clamp(240px,38vw,430px);overflow:hidden;cursor:pointer;border:0;padding:0;background:none;display:block;width:100%}
+.sheet canvas{position:absolute;left:8%;top:0;width:84%;height:auto;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.18),0 10px 28px rgba(20,30,50,.18);transform:rotate(-1.2deg);transform-origin:50% 0}
+.sheet canvas.under{left:13%;top:14px;transform:rotate(2deg);filter:brightness(.97)}
+@media(max-width:700px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:8px}.hero-text{padding-bottom:8px}.sheet{height:220px}}
+</style>
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-text">
+      <p class="grade" id="grade"></p>
+      <h1 id="subject">授業プリント</h1>
+      <p class="count" id="count"></p>
+      <div id="latest"></div>
+    </div>
+    <div id="sheetBox"></div>
+  </div>
+</section>
+
+<style>
+.eras{padding-block:28px 8px}
+.eras-head{display:flex;justify-content:space-between;align-items:end;gap:12px 24px;flex-wrap:wrap;margin-bottom:14px}
+.eras h2{font-size:20px}
+.find{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:4px;padding:0 12px;min-height:44px;width:min(100%,320px);background:var(--bg)}
+.find input{border:0;background:none;color:inherit;font-size:16px;width:100%;min-height:42px;outline:none}
+.find:focus-within{border-color:var(--navy)}
+.band{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.band.wide{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.band a,.band span{display:flex;flex-direction:column;justify-content:center;min-height:64px;padding:8px 12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-decoration:none;font-size:15px;line-height:1.3;margin:0 -1px -1px 0}
+.band span{color:var(--sub)}
+.band a{background:var(--navy);color:#fff;font-weight:700}
+.band a b{font-weight:400;font-size:13px;opacity:.85}
+.band a:hover{background:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:700;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips .test[aria-pressed=false]{border-color:var(--red);color:var(--red)}
+.chips .test[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+</style>
+<section class="eras wrap">
+  <div class="eras-head">
+    <h2 id="bandTitle">時代から探す</h2>
+    <label class="find"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input id="q" type="search" placeholder="用語やタイトルで探す（例：岩倉使節団）" aria-label="用語やタイトルで探す"></label>
+  </div>
+  <div class="band" id="band"></div>
+  <div class="chips" id="chips"></div>
+</section>
+
+<style>
+.list{padding-block:20px 48px}
+.group{margin-top:28px}
+.group h3{font-size:22px;padding-bottom:8px;border-bottom:2px solid var(--ink);display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+.group h3 small{font-family:"BIZ UDPGothic",sans-serif;font-weight:400;font-size:14px;color:var(--sub)}
+.row{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:6px 18px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.no{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:18px;color:var(--red)}
+.row .t{font-size:18px;font-weight:700;line-height:1.4;margin:0}
+.row .d{font-size:14px;color:var(--sub);margin:2px 0 0}
+.row .btn{padding:0 14px}
+.new{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:var(--red);border:1px solid var(--red);border-radius:3px;padding:0 6px;vertical-align:2px}
+.none{color:var(--sub);padding:24px 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:3px;padding:0 6px;margin-right:6px;vertical-align:1px;border:1px solid var(--line);color:var(--sub)}
+.seen{display:inline-block;font-size:12px;font-weight:700;color:light-dark(#2f6b3a,#8fd19e);margin-left:8px;vertical-align:2px}
+.seen::before{content:"";display:inline-block;width:.55em;height:.9em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);margin-right:5px}
+.snip{font-size:14px;color:var(--sub);margin:4px 0 0;line-height:1.6}
+.snip mark{background:light-dark(#fde2dd,#5a2a25);color:inherit;padding:0 2px;border-radius:2px}
+.vbar a.btn{text-decoration:none}
+@media(max-width:640px){.row{grid-template-columns:4.6em minmax(0,1fr)}.row .acts{grid-column:2}.no{font-size:16px}}
+</style>
+<section class="list wrap" id="list"><p class="none">読み込み中…</p></section>
+
+<style>
+.foot{background:var(--navy);color:#fff}
+.foot .wrap{padding-block:24px;display:flex;flex-wrap:wrap;gap:6px 28px;font-size:14px}
+.foot p{margin:0;opacity:.85}
+</style>
+<footer class="foot">
+  <div class="wrap">
+    <p>プリントの空欄の答えは、同じ講のスライド（赤い文字）で確かめられます。</p>
+    <p id="pdfFoot"></p>
+  </div>
+</footer>
+
+<style>
+.viewer{position:fixed;inset:0;z-index:20;background:light-dark(#e3e7ed,#0a1220);display:none;flex-direction:column}
+.viewer.open{display:flex}
+.vbar{display:flex;align-items:center;gap:6px 10px;padding:6px max(2vw,10px);background:var(--navy);color:#fff;flex-wrap:wrap}
+.vbar h2{font-size:17px;flex:1 1 14em;line-height:1.3;padding-block:4px}
+.vbar h2 small{display:block;font-family:"BIZ UDPGothic",sans-serif;font-weight:400;font-size:13px;opacity:.8}
+.vbar .btn{background:transparent;border-color:rgba(255,255,255,.4);padding:0 12px;min-width:44px}
+.vbar .btn[aria-pressed=true]{background:#fff;color:var(--navy);border-color:#fff}
+.vbar .x{border-color:#fff}
+.seg{display:flex}.seg .btn{border-radius:0}.seg .btn:first-child{border-radius:4px 0 0 4px}.seg .btn:last-child{border-radius:0 4px 4px 0;margin-left:-1.5px}
+.pages{flex:1;overflow:auto;padding:16px max(2vw,8px) 32px;overscroll-behavior:contain}
+.pg{position:relative;margin:0 auto 14px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.pg canvas{display:block;width:100%;height:100%}
+.pg i{position:absolute;right:8px;bottom:6px;font-style:normal;font-size:12px;color:#666;background:rgba(255,255,255,.85);padding:0 6px;border-radius:3px}
+.vmsg{max-width:40em;margin:40px auto;text-align:center;color:var(--sub)}
+.vnav{display:flex;justify-content:space-between;gap:10px;margin:8px auto 0}
+.vnav .btn{background:var(--bg);color:var(--ink);border-color:var(--line)}
+</style>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="vtitle">
+  <div class="vbar">
+    <h2 id="vtitle"></h2>
+    <div class="seg" id="vmode"></div>
+    <a class="btn" id="vpdf" target="_blank" rel="noopener" hidden>PDFで開く</a>
+    <button class="btn" id="zout" type="button" aria-label="縮小">－</button>
+    <button class="btn" id="zin" type="button" aria-label="拡大">＋</button>
+    <button class="btn x" id="vclose" type="button">閉じる</button>
+  </div>
+  <div class="pages" id="pages"></div>
+</div>
+
+<script src="lib/pdf.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>{const [y,m,dd]=d.split('-').map(Number);return `${m}月${dd}日`};
+const isNew=d=>{if(!d)return false;const [y,m,dd]=d.split('-').map(Number);return (Date.now()-new Date(y,m-1,dd))/864e5<7};
+const file=(l,mode)=>`files/${l.id}-${mode}.pdf`;
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const pdfjs=window.pdfjsLib;
+if(pdfjs)pdfjs.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.min.js',location.href).href;
+const docs=new Map();
+function getDoc(url){
+  if(!docs.has(url))docs.set(url,pdfjs.getDocument({url:new URL(url,location.href).href,isEvalSupported:false}).promise);
+  return docs.get(url);
+}
+async function drawPage(doc,n,canvas,cssW){
+  const page=await doc.getPage(n);const v1=page.getViewport({scale:1});
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const scale=Math.min(cssW*dpr/v1.width,2600/v1.width);
+  const vp=page.getViewport({scale});
+  canvas.width=Math.round(vp.width);canvas.height=Math.round(vp.height);
+  await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;
+  return v1;
+}
+
+let S=null,all=[],cur='nihonshi';
+const subjOf=l=>Object.keys(S).find(k=>S[k]&&S[k].lessons&&S[k].lessons.includes(l));
+const ordered=k=>[...S[k].lessons].sort((a,b)=>S[k].groups.indexOf(a.g)-S[k].groups.indexOf(b.g)||a.no-b.no);
+
+function featured(key){
+  const s=S[key],ls=ordered(key);if(!ls.length)return null;
+  const last=store.get('rp-last');
+  const seen=last&&ls.find(l=>l.id===last.id);
+  if(key==='nihonshi'){const l=ls.reduce((a,b)=>(b.date||'')>(a.date||'')||((b.date||'')===(a.date||'')&&b.no>a.no)?b:a);return {l,label:'いちばん新しいプリント'};}
+  return seen?{l:seen,label:'前回見ていた講'}:{l:ls[0],label:'はじめから'};
+}
+
+let heroToken=0,sel=store.get('rp-sel')||'all',test=false,IDX=null,idxLoading=null;
+const seen=()=>store.get('rp-seen')||{};
+const SEL={all:'すべて',J:'日本史につながる講',W:'世界史につながる講'};
+const testOf=k=>(S.tests||[]).filter(t=>t.subject===k).slice(-1)[0];
+function inTest(k,l){const t=testOf(k);if(!t)return false;const ls=ordered(k),i=ls.findIndex(x=>x.id===t.from),j=ls.findIndex(x=>x.id===t.to),n=ls.indexOf(l);return i>-1&&j>-1&&n>=i&&n<=j;}
+function render(key){
+  if(key!==cur)test=false;
+  cur=key;const s=S[key];
+  for(const k in S){if(!S[k].lessons)continue;const t=$('tab-'+k);k===key?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current');}
+  $('grade').textContent=s.grade;$('subject').textContent=s.name;
+  document.title=`${s.name}｜宮川の授業資料`;
+  const ls=ordered(key),slides=ls.filter(l=>l.s).length,sn=seen(),done=ls.filter(l=>sn[l.id]).length;
+  $('count').innerHTML=ls.length?`プリント<b>${ls.length}</b>講${slides?`・スライド<b>${slides}</b>講分`:''}${done?`　<span>見返した講 <b>${done}</b></span>`:''}`:'';
+  const f=featured(key);
+  if(f){
+    const l=f.l;
+    $('latest').innerHTML=`<div class="latest"><p class="latest-label">${f.label}</p><h2>${esc(l.label)}　${esc(l.title)}</h2><div class="acts"><button class="btn" type="button" data-open="${l.id}">プリントを見る</button>${l.s?`<button class="btn ghost" type="button" data-open="${l.id}-s">スライドを見る</button>`:''}</div></div>`;
+    $('sheetBox').innerHTML=`<button class="sheet" type="button" data-open="${l.id}" aria-label="${esc(l.title)}のプリントを見る"><canvas class="under"></canvas><canvas></canvas></button>`;
+    const t=++heroToken,[c2,c1]=$('sheetBox').querySelectorAll('canvas');
+    if(pdfjs)getDoc(file(l,'p')).then(async d=>{if(t!==heroToken)return;const w=$('sheetBox').clientWidth*.84;await drawPage(d,1,c1,w);if(d.numPages>1&&t===heroToken)await drawPage(d,2,c2,w);}).catch(()=>{});
+  }else{$('latest').innerHTML='';$('sheetBox').innerHTML='';}
+  $('bandTitle').textContent=s.groupTitle;
+  $('band').className='band'+(s.groupNames?' wide':'');
+  const count=g=>ls.filter(l=>l.g===g).length;
+  $('band').innerHTML=s.groups.map((g,i)=>{const n=esc(s.groupNames?.[g]||g);return count(g)?`<a href="#${key}" data-grp="${i}">${n}<b>${count(g)}講</b></a>`:`<span>${n}</span>`}).join('');
+  chips();$('q').value='';list();
+  $('pdfFoot').textContent='印刷したいときは、プリントやスライドを開いて右上の「PDFで開く」から印刷できます。';
+}
+function chips(){
+  const key=cur,hasSel=S[key].lessons.some(l=>l.sel),t=testOf(key);
+  let h='';
+  if(t)h+=`<button type="button" class="test" data-test aria-pressed="${test}">テスト範囲：${esc(t.title)}</button>`;
+  if(hasSel)h+=Object.keys(SEL).map(k=>`<button type="button" data-sel="${k}" aria-pressed="${!test&&sel===k}">${SEL[k]}</button>`).join('');
+  $('chips').innerHTML=h;$('chips').hidden=!h;
+}
+function snippet(text,q){
+  const i=text.indexOf(q);if(i<0)return'';
+  const a=Math.max(0,i-28),b=Math.min(text.length,i+q.length+28);
+  return (a?'…':'')+esc(text.slice(a,i))+'<mark>'+esc(q)+'</mark>'+esc(text.slice(i+q.length,b))+(b<text.length?'…':'');
+}
+function list(){
+  const s=S[cur],q=$('q').value.trim(),sn=seen(),hasSel=s.lessons.some(l=>l.sel);
+  if(q&&!IDX&&!idxLoading)idxLoading=fetch('search.json').then(r=>r.json()).then(d=>{IDX=d;list();}).catch(()=>{});
+  let ls=ordered(cur);
+  if(test)ls=ls.filter(l=>inTest(cur,l));
+  else if(hasSel&&sel!=='all')ls=ls.filter(l=>(l.sel||[]).includes(sel));
+  const hits={};
+  if(q)ls=ls.filter(l=>{const inT=(l.title+l.label).includes(q),body=IDX&&IDX[l.id]||'';if(body.includes(q))hits[l.id]=snippet(body,q);return inT||hits[l.id];});
+  const grp=s.groups.filter(g=>ls.some(l=>l.g===g));
+  const tagH=l=>(l.sel||[]).map(t=>`<span class="tag">${t==='J'?'日本史':'世界史'}</span>`).join('');
+  const seenH=l=>{const v=sn[l.id];if(!v)return'';return `<span class="seen">${v.p&&v.s?'プリント・スライドを見た':v.s?'スライドを見た':'プリントを見た'}</span>`};
+  $('list').innerHTML=grp.length?grp.map(g=>{const i=s.groups.indexOf(g),items=ls.filter(l=>l.g===g);return `<div class="group" id="g-${i}"><h3>${esc(s.groupNames?.[g]||g)}<small>${items.length}講</small></h3>${items.map(l=>`<div class="row"><div class="no">${esc(l.label)}</div><div><p class="t">${esc(l.title)}${isNew(l.date)?'<span class="new">新着</span>':''}${seenH(l)}</p><p class="d">${tagH(l)}${l.date?fmt(l.date)+'更新・':''}プリント${l.p}ページ${l.s?`・スライド${l.s}枚`:''}</p>${hits[l.id]?`<p class="snip">${hits[l.id]}</p>`:''}</div><div class="acts"><button class="btn" type="button" data-open="${l.id}">プリント</button>${l.s?`<button class="btn ghost" type="button" data-open="${l.id}-s">スライド</button>`:cur==='nihonshi'?'<button class="btn ghost" type="button" disabled>スライドは授業後</button>':''}</div></div>`).join('')}</div>`}).join(''):`<p class="none">${q?`「${esc(q)}」が出てくる講は見つかりませんでした。${q&&!IDX?'（検索の準備中…）':''}`:'この条件に合う講はありません。'}</p>`;
+}
+
+let V=null,zoom=1,lastFocus=null,io=null;
+const ZOOMS=[1,1.5,2,3];
+function openViewer(id,mode){
+  const l=all.find(x=>x.id===id);if(!l)return;
+  if(mode==='s'&&!l.s)mode='p';
+  const key=subjOf(l);if(key!==cur)render(key);
+  if(!V)lastFocus=document.activeElement;
+  V={l,mode};store.set('rp-last',{id:l.id});{const sn=seen();sn[l.id]=Object.assign(sn[l.id]||{},{[mode]:1});store.set('rp-seen',sn);}
+  $('vpdf').hidden=false;$('vpdf').href=file(l,mode);
+  const ls=ordered(key),i=ls.indexOf(l),prev=ls[i-1],next=ls[i+1];
+  $('vtitle').innerHTML=`${esc(l.label)}　${esc(l.title)}<small>${esc(S[key].name)}・${mode==='s'?`スライド${l.s}枚`:`プリント${l.p}ページ`}</small>`;
+  $('vmode').innerHTML=l.s?`<button class="btn" type="button" data-open="${l.id}" aria-pressed="${mode==='p'}">プリント</button><button class="btn" type="button" data-open="${l.id}-s" aria-pressed="${mode==='s'}">スライド</button>`:'';
+  const n=mode==='s'?l.s:l.p,ratio=mode==='s'?'16 / 9':'210 / 297',maxw=mode==='s'?1100:900;
+  const pages=$('pages');
+  pages.innerHTML=Array.from({length:n},(_,k)=>`<div class="pg" data-n="${k+1}" style="aspect-ratio:${ratio}"><canvas></canvas><i>${k+1} / ${n}</i></div>`).join('')+`<div class="vnav" style="max-width:${maxw}px">${prev?`<button class="btn" type="button" data-open="${prev.id}${mode==='s'&&prev.s?'-s':''}">← ${esc(prev.label)}</button>`:'<span></span>'}${next?`<button class="btn" type="button" data-open="${next.id}${mode==='s'&&next.s?'-s':''}">${esc(next.label)} →</button>`:'<span></span>'}</div>`;
+  $('viewer').classList.add('open');document.body.style.overflow='hidden';
+  fit();pages.scrollTop=0;
+  const h=l.id+(mode==='s'?'-s':'');if(location.hash!=='#'+h)history.replaceState(null,'','#'+h);
+  $('vclose').focus({preventScroll:true});
+  if(!pdfjs){pages.innerHTML='<p class="vmsg">表示の準備ができませんでした。ページを読み込み直してください。</p>';return;}
+  const url=file(l,mode),token=V;
+  if(io)io.disconnect();
+  io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;const el=e.target;io.unobserve(el);
+    getDoc(url).then(d=>{if(V!==token)return;return drawPage(d,+el.dataset.n,el.querySelector('canvas'),el.clientWidth)}).catch(()=>{if(V===token)el.querySelector('i').textContent='読み込めませんでした'});}},{root:pages,rootMargin:'800px 0px'});
+  pages.querySelectorAll('.pg').forEach(el=>io.observe(el));
+}
+function fit(){
+  if(!V)return;const maxw=V.mode==='s'?1100:900,avail=$('pages').clientWidth-16;
+  const w=Math.round(Math.min(maxw,avail)*zoom);
+  $('pages').querySelectorAll('.pg').forEach(el=>el.style.width=w+'px');
+  $('zout').disabled=zoom===ZOOMS[0];$('zin').disabled=zoom===ZOOMS[ZOOMS.length-1];
+}
+function rezoom(dir){
+  const i=ZOOMS.indexOf(zoom)+dir;if(!V||i<0||i>=ZOOMS.length)return;zoom=ZOOMS[i];
+  const p=$('pages'),r=p.scrollTop/(p.scrollHeight||1);openViewer(V.l.id,V.mode);p.scrollTop=r*p.scrollHeight;
+}
+function closeViewer(){
+  if(!V)return;V=null;if(io)io.disconnect();
+  $('viewer').classList.remove('open');document.body.style.overflow='';$('pages').innerHTML='';
+  history.replaceState(null,'','#'+cur);list();
+  lastFocus&&lastFocus.focus&&lastFocus.focus();
+}
+function route(){
+  if(!S)return;
+  const h=location.hash.slice(1),m=h.match(/^([a-z]\d+)(-s)?$/);
+  if(S[h]&&S[h].lessons){if(V)closeViewer();render(h);}
+  else if(m&&all.some(l=>l.id===m[1]))openViewer(m[1],m[2]?'s':'p');
+  else if(!V)render(cur);
+}
+document.addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]');
+  if(o){e.preventDefault();const [id,s]=o.dataset.open.split('-');openViewer(id,s?'s':'p');return;}
+  const c=e.target.closest('[data-sel]');if(c){sel=c.dataset.sel;test=false;store.set('rp-sel',sel);chips();list();return;}
+  if(e.target.closest('[data-test]')){test=!test;chips();list();return;}
+  const b=e.target.closest('[data-grp]');if(b){e.preventDefault();$('q').value='';test=false;sel='all';chips();list();const g=$('g-'+b.dataset.grp);g&&g.scrollIntoView({behavior:'smooth'});}
+});
+$('vclose').addEventListener('click',closeViewer);
+$('zin').addEventListener('click',()=>rezoom(1));
+$('zout').addEventListener('click',()=>rezoom(-1));
+$('q').addEventListener('input',list);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeViewer();});
+window.addEventListener('hashchange',route);
+let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(fit,150)});ro.observe($('viewer'));
+fetch('data.json').then(r=>r.json()).then(d=>{S=d;all=Object.values(S).filter(s=>s&&s.lessons).flatMap(s=>s.lessons);route();})
+  .catch(()=>{$('list').innerHTML='<p class="none">一覧を読み込めませんでした。ページを読み込み直してください。</p>';});
+}
+</script>
+</body>
+</html>
