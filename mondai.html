@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>問題ストック（教員用）</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1a2c);--ink:light-dark(#1d232d,#e8ebf0);--sub:light-dark(#5b6472,#a3adbd);--navy:light-dark(#1B3A6B,#16305a);--red:light-dark(#C0392B,#ec6a5c);--line:light-dark(#d9dde3,#2a3a55);--soft:light-dark(#eef1f5,#17243b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 "BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif}
+h1,h2,h3{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;line-height:1.25;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header{background:var(--navy);color:#fff}
+header .wrap{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;padding-block:8px}
+header h1{font-size:19px;padding-block:6px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:#fff;min-height:44px;padding:0 14px;font-weight:700;opacity:.8;cursor:pointer}
+nav button[aria-current=true]{opacity:1;border-bottom-color:var(--red)}
+main{padding-block:20px 60px}
+section[hidden]{display:none}
+h2{font-size:22px;margin:0 0 12px}
+.note{color:var(--sub);font-size:13px;margin:4px 0 14px}
+.card{border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:12px;background:var(--bg)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sub)}
+input[type=text],input[type=number],select,textarea{border:1.5px solid var(--line);border-radius:4px;padding:8px 10px;background:var(--bg);min-height:40px}
+textarea{width:100%;min-height:180px;resize:vertical}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:4px;border:1.5px solid var(--navy);background:var(--navy);color:#fff;font-weight:700;cursor:pointer}
+.btn.g{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.s{min-height:32px;padding:0 10px;font-size:13px}
+.btn.r{border-color:var(--red);color:var(--red);background:transparent}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);border-radius:999px;padding:2px 12px;cursor:pointer;background:var(--bg);font-size:14px;min-height:34px}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.tag{display:inline-block;font-size:12px;border-radius:3px;padding:0 6px;background:var(--soft);margin-right:4px}
+.tag.era{background:var(--navy);color:#fff}
+.q{white-space:pre-wrap}
+.q img,.pimg{max-width:100%;display:block;margin:6px 0;border:1px solid var(--line)}
+.meta{font-size:12px;color:var(--sub)}
+.sug{font-size:12px;color:var(--sub)}
+.sug b{color:var(--red)}
+details summary{cursor:pointer;color:var(--sub);font-size:13px}
+.drop{border:2px dashed var(--line);border-radius:6px;padding:16px;text-align:center;color:var(--sub)}
+.drop.on{border-color:var(--red)}
+.empty{color:var(--sub);padding:24px 0;text-align:center}
+.picked{border-left:4px solid var(--red)}
+#paper{background:#fff;color:#111;padding:28px;border:1px solid var(--line)}
+#paper h3{font-size:20px;text-align:center;margin-bottom:4px}
+#paper .pq{margin:18px 0;break-inside:avoid}
+#paper .pq .src{font-size:11px;color:#666}
+#paper .ans{margin-top:28px;border-top:2px solid #111;padding-top:10px;break-before:page}
+@media print{header,nav,.noprint,section:not(#v-make){display:none!important}#paper{border:0;padding:0}main{padding:0}.wrap{max-width:none}}
+</style>
+</head>
+<body>
+<header class="noprint"><div class="wrap">
+  <h1>問題ストック <small style="font-size:12px;opacity:.75;font-family:sans-serif">教員用・このブラウザ内だけに保存</small></h1>
+  <nav>
+    <button data-v="add" aria-current="true">① 取り込む</button>
+    <button data-v="bank">② ストック一覧</button>
+    <button data-v="make">③ テストを作る</button>
+    <button data-v="data">データ管理</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+
+<!-- ① 取り込み -->
+<section id="v-add">
+  <h2>過去問・模試を取り込む</h2>
+  <p class="note">PDFを入れるか、本文を貼り付けて「問題に分ける」を押してください。「問1」「問２」「(1)」「1.」などの見出しで自動的に分けます。分けた問題ごとに、授業プリントの語句をもとに時代を推定します（あとで直せます）。</p>
+  <div class="card">
+    <div class="row" style="margin-bottom:10px">
+      <label class="f">出典（例：2024 共通テスト本試 第2問）<input type="text" id="src" size="34" placeholder="出典"></label>
+      <label class="f">科目<select id="subj"></select></label>
+      <label class="f">分け方<select id="split">
+        <option value="auto">自動（問1・(1)・1. など）</option>
+        <option value="mon">「問」の見出しだけ</option>
+        <option value="blank">空行で分ける</option>
+        <option value="none">分けない（1問として）</option>
+      </select></label>
+    </div>
+    <div class="drop" id="drop">PDFファイルをここにドロップ／<label style="text-decoration:underline;cursor:pointer">選ぶ<input type="file" id="pdf" accept="application/pdf" hidden></label>
+      <div class="meta">文字が選択できるPDFのみ読めます（スキャン画像のPDFは文字を読み取れません）。</div></div>
+    <p style="margin:10px 0 4px;font-size:13px;color:var(--sub)">問題本文（PDFの文字はここに入ります。直接貼り付けてもかまいません）</p>
+    <textarea id="raw" placeholder="問1　5世紀、倭の五王が中国の南朝に使いを送った。…"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="doSplit">問題に分ける</button>
+      <span class="meta">解答が「正解：③」「答 ア」のように書かれていれば、解答欄に分けて入れます。</span>
+    </div>
+  </div>
+  <div id="drafts"></div>
+  <div class="row noprint" id="draftActs" hidden>
+    <button class="btn" id="saveDrafts">この内容でストックに追加</button>
+    <button class="btn g" id="clearDrafts">取り消す</button>
+  </div>
+</section>
+
+<!-- ② 一覧 -->
+<section id="v-bank" hidden>
+  <h2>ストック一覧</h2>
+  <div class="card">
+    <div class="row">
+      <label class="f">科目<select id="bSubj"></select></label>
+      <label class="f">語句で探す<input type="text" id="bq" placeholder="例：前方後円墳"></label>
+      <label class="f">出典<select id="bSrc"><option value="">すべて</option></select></label>
+    </div>
+    <p class="note" style="margin:10px 0 6px">時代で絞り込む</p>
+    <div class="chips" id="bEras"></div>
+  </div>
+  <p class="meta" id="bCount"></p>
+  <div id="bList"></div>
+</section>
+
+<!-- ③ テスト作成 -->
+<section id="v-make" hidden>
+  <div class="noprint">
+  <h2>テストを作る</h2>
+  <div class="card">
+    <div class="row">
+      <label class="f">科目<select id="mSubj"></select></label>
+      <label class="f">テスト名<input type="text" id="mTitle" value="小テスト" size="22"></label>
+      <label class="f">出題数<input type="number" id="mN" value="10" min="1" max="100" style="width:90px"></label>
+      <label class="f">選び方<select id="mHow">
+        <option value="fresh">まだ使っていない問題を優先</option>
+        <option value="rand">完全にランダム</option>
+      </select></label>
+    </div>
+    <p class="note" style="margin:12px 0 6px">テスト範囲（時代）を選ぶ</p>
+    <div class="chips" id="mEras"></div>
+    <details style="margin-top:10px"><summary>講で範囲をしぼる（任意）</summary>
+      <div class="chips" id="mLessons" style="margin-top:8px"></div></details>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="pick">問題をピックアップ</button>
+      <span class="meta" id="mAvail"></span>
+    </div>
+  </div>
+  <div id="mPicked"></div>
+  <div class="row" id="mActs" hidden style="margin:10px 0 18px">
+    <button class="btn" id="mPrint">印刷する（解答つき）</button>
+    <button class="btn g" id="mUsed">「使用済み」にする</button>
+    <button class="btn g" id="mCopy">テキストでコピー</button>
+  </div>
+  </div>
+  <div id="paper" hidden></div>
+</section>
+
+<!-- データ -->
+<section id="v-data" hidden>
+  <h2>データ管理</h2>
+  <div class="card">
+    <p>問題はこのブラウザの中（IndexedDB）だけに保存され、サイトには公開されません。別のパソコンで使うときや、念のための控えとして書き出してください。</p>
+    <p class="meta" id="dStat"></p>
+    <div class="row">
+      <button class="btn" id="exp">書き出す（JSON）</button>
+      <label class="btn g">読み込む（JSON）<input type="file" id="imp" accept="application/json" hidden></label>
+      <button class="btn r" id="wipe">すべて削除</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="lib/pdf.min.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pdfjs=window.pdfjsLib;if(pdfjs)pdfjs.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.min.js',location.href).href;
+
+/* ---------- 保存（IndexedDB） ---------- */
+const DB={db:null,
+  open(){return this.db||(this.db=new Promise((ok,ng)=>{const r=indexedDB.open('mondai',1);r.onupgradeneeded=()=>r.result.createObjectStore('q',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error);}))},
+  async tx(mode,fn){const db=await this.open();return new Promise((ok,ng)=>{const t=db.transaction('q',mode),s=t.objectStore('q');const r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ng(t.error);})},
+  all(){return this.tx('readonly',s=>s.getAll())},
+  put(list){return this.tx('readwrite',s=>{list.forEach(x=>s.put(x))})},
+  del(id){return this.tx('readwrite',s=>{s.delete(id)})},
+  clear(){return this.tx('readwrite',s=>{s.clear()})}};
+let Q=[];
+async function reload(){Q=(await DB.all())||[];Q.sort((a,b)=>b.created-a.created);}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---------- 科目・時代 ---------- */
+let SUBJ={};      // {nihonshi:{name,groups,lessons}}
+const LATER={      // 授業プリントがまだない時代を補う語句
+  '明治':['明治','戊辰戦争','版籍奉還','廃藩置県','地租改正','学制','徴兵令','征韓論','西南戦争','自由民権','国会開設','大日本帝国憲法','帝国議会','日清戦争','下関条約','三国干渉','日英同盟','日露戦争','ポーツマス条約','韓国併合','条約改正','殖産興業','富国強兵','文明開化','岩倉使節団','大隈重信','伊藤博文','板垣退助','西郷隆盛','大久保利通','秩父事件','教育勅語','八幡製鉄所','足尾銅山','桂太郎','立憲政友会','初期議会'],
+  '大正':['大正','第一次世界大戦','二十一カ条','米騒動','原敬','大正デモクラシー','民本主義','吉野作造','普通選挙法','治安維持法','護憲運動','ワシントン会議','関東大震災','シベリア出兵','パリ講和会議','ヴェルサイユ','国際連盟','三・一独立運動','五・四運動','加藤高明','大戦景気','青鞜','全国水平社'],
+  '昭和':['昭和','金融恐慌','昭和恐慌','世界恐慌','満州事変','満洲事変','五・一五事件','二・二六事件','日中戦争','盧溝橋','国家総動員法','大政翼賛会','太平洋戦争','真珠湾','ポツダム宣言','GHQ','農地改革','財閥解体','日本国憲法','サンフランシスコ平和条約','日米安全保障条約','安保闘争','高度経済成長','所得倍増','東京オリンピック','沖縄返還','日中共同声明','石油危機','田中角栄','吉田茂','岸信介','池田勇人','佐藤栄作','朝鮮戦争','特需','五五年体制','浜口雄幸','犬養毅','東条英機','近衛文麿'],
+  '平成・令和':['平成','令和','バブル','冷戦終結','湾岸戦争','PKO','阪神・淡路大震災','東日本大震災','細川護熙','小泉純一郎','郵政民営化','消費税','リーマン']};
+async function loadSubjects(){
+  try{
+    const d=await (await fetch('data.json')).json();
+    let text={};try{text=await (await fetch('search.json')).json();}catch(e){}
+    for(const [k,s] of Object.entries(d)){if(!s||!s.lessons)continue;SUBJ[k]={name:s.name,groups:s.groups,lessons:s.lessons,text};}
+  }catch(e){SUBJ={nihonshi:{name:'日本史探究',groups:Object.keys(LATER),lessons:[],text:{}}};}
+  SUBJ.other={name:'その他（自分で分類）',groups:['その他'],lessons:[],text:{}};
+  buildClassifiers();
+  for(const id of ['subj','bSubj','mSubj'])$(id).innerHTML=Object.entries(SUBJ).map(([k,s])=>`<option value="${k}">${esc(s.name)}</option>`).join('');
+}
+
+/* ---------- 時代の自動推定 ----------
+   授業プリントの本文から「その講（時代）にしか出てこない語句」を集め、
+   問題文にそれが何回含まれるかで講・時代を推定する。 */
+const TERM_RE=/[一-龯々〆ヶ]{2,10}|[ァ-ヴー＝・]{3,15}/g;
+function buildClassifiers(){
+  for(const s of Object.values(SUBJ)){
+    const ls=s.lessons.filter(l=>s.text[l.id]);const df=new Map();
+    ls.forEach((l,i)=>{for(const t of new Set(s.text[l.id].match(TERM_RE)||[])){(df.get(t)||df.set(t,[]).get(t)).push(i);}});
+    s.terms=[];for(const [t,idx] of df)if(idx.length<=4)s.terms.push([t,idx.map(i=>ls[i]),1/idx.length]);
+    s.extra=[];if(s.groups&&s.groups.includes('明治'))for(const [g,ws] of Object.entries(LATER))if(s.groups.includes(g))ws.forEach(w=>s.extra.push([w,g]));
+  }
+}
+function classify(subj,text){
+  const s=SUBJ[subj];if(!s||!s.terms)return {eras:[],lessons:[]};
+  const L=new Map(),G=new Map();
+  for(const [t,ls,w] of s.terms)if(text.includes(t)){const v=w*Math.min(t.length,4)/2;for(const l of ls){L.set(l.id,(L.get(l.id)||0)+v);G.set(l.g,(G.get(l.g)||0)+v);}}
+  for(const [w,g] of s.extra)if(text.includes(w))G.set(g,(G.get(g)||0)+1.5);
+  const eras=[...G].sort((a,b)=>b[1]-a[1]);const top=eras[0]?eras[0][1]:0;
+  return {eras:eras.filter(([g,v])=>v>=1&&v>=top*.7).slice(0,2).map(([g])=>g),
+          lessons:[...L].sort((a,b)=>b[1]-a[1]).filter(([id,v])=>v>=1&&eras[0]&&lessonOf(subj,id)?.g===eras[0][0]).slice(0,2).map(([id])=>id),
+          score:eras.slice(0,4)};
+}
+const lessonOf=(subj,id)=>(SUBJ[subj]?.lessons||[]).find(l=>l.id===id);
+
+/* ---------- 画面切り替え ---------- */
+function show(v){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
+  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);
+  if(v==='bank')renderBank();if(v==='make')renderMake();if(v==='data')$('dStat').textContent=`保存されている問題：${Q.length}問`;}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+/* ---------- PDF 読み込み ---------- */
+async function readPdf(file){
+  if(!pdfjs){alert('PDFを読む部品を読み込めませんでした。');return;}
+  const doc=await pdfjs.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;let out=[];
+  for(let p=1;p<=doc.numPages;p++){const c=await (await doc.getPage(p)).getTextContent();let line='',lastY=null;const lines=[];
+    for(const it of c.items){const y=Math.round(it.transform[5]);if(lastY!==null&&Math.abs(y-lastY)>3){lines.push(line);line='';}line+=it.str;lastY=y;if(it.hasEOL){lines.push(line);line='';lastY=null;}}
+    lines.push(line);out.push(lines.map(s=>s.trim()).filter(Boolean).join('\n'));}
+  const txt=out.join('\n\n');
+  if(txt.replace(/\s/g,'').length<20)alert('このPDFからは文字を読み取れませんでした（スキャン画像のPDFの可能性があります）。本文を貼り付けるか、問題ごとに画像を貼り付けてください。');
+  $('raw').value=txt;if(!$('src').value)$('src').value=file.name.replace(/\.pdf$/i,'');
+}
+$('pdf').onchange=e=>e.target.files[0]&&readPdf(e.target.files[0]);
+const drop=$('drop');
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};drop.ondragleave=()=>drop.classList.remove('on');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');const f=e.dataTransfer.files[0];f&&readPdf(f);};
+
+/* ---------- 問題に分ける ---------- */
+const HEAD={
+  auto:/^\s*(?:問\s*[0-9０-９一二三四五六七八九十]+|[（(][0-9０-９]+[）)]|[0-9０-９]+\s*[.．、)）]|[①-⑳]|第\s*[0-9０-９一二三四五六七八九十]+\s*問)/,
+  mon:/^\s*問\s*[0-9０-９一二三四五六七八九十]+/};
+const ANS_RE=/^\s*(?:【?(?:正解|解答|答え?|ANS)】?\s*[:：]?\s*)(.+)$/i;
+function splitText(raw,mode){
+  raw=raw.replace(/\r/g,'').trim();if(!raw)return[];
+  let parts;
+  if(mode==='none')parts=[raw];
+  else if(mode==='blank')parts=raw.split(/\n\s*\n/);
+  else{parts=[];let cur=[];for(const ln of raw.split('\n')){if(HEAD[mode].test(ln)&&cur.join('').trim()){parts.push(cur.join('\n'));cur=[];}cur.push(ln);}parts.push(cur.join('\n'));}
+  return parts.map(p=>p.trim()).filter(Boolean).map(p=>{let ans=[];const body=p.split('\n').filter(ln=>{const m=ln.match(ANS_RE);if(m){ans.push(m[1].trim());return false;}return true;}).join('\n');return {text:body,answer:ans.join(' / ')};});
+}
+let drafts=[];
+$('doSplit').onclick=()=>{
+  const subj=$('subj').value,src=$('src').value.trim();
+  drafts=splitText($('raw').value,$('split').value).map(p=>{const c=classify(subj,p.text);return {id:uid(),subj,src,text:p.text,answer:p.answer,eras:c.eras.length?c.eras:[],lessons:c.lessons,img:[],tags:[],used:[],created:Date.now()};});
+  if(!drafts.length){alert('本文が空です。');return;}
+  renderDrafts();
+};
+function eraChips(q,attr){const g=SUBJ[q.subj]?.groups||[];return g.map(x=>`<button type="button" class="chip" data-${attr}="${q.id}" data-era="${esc(x)}" aria-pressed="${q.eras.includes(x)}">${esc(x)}</button>`).join('');}
+function lessonSug(q){return q.lessons.map(id=>{const l=lessonOf(q.subj,id);return l?`<b>${esc(l.label)}</b> ${esc(l.title)}`:''}).filter(Boolean).join('、');}
+function renderDrafts(){
+  $('draftActs').hidden=!drafts.length;
+  $('drafts').innerHTML=drafts.length?`<h3 style="margin:18px 0 8px">${drafts.length}問に分けました。時代を確認してください。</h3>`+drafts.map((q,i)=>`
+  <div class="card" data-d="${q.id}">
+    <div class="row" style="justify-content:space-between"><b>${i+1}</b><span class="row"><button class="btn s g" data-merge="${i}" ${i?'':'disabled'}>上とつなげる</button><button class="btn s r" data-drop="${q.id}">外す</button></span></div>
+    <textarea data-f="text" style="min-height:110px">${esc(q.text)}</textarea>
+    <div class="row" style="margin:6px 0"><label class="f" style="flex:1">解答<input type="text" data-f="answer" value="${esc(q.answer)}"></label>
+      <label class="f" style="flex:1">メモ・タグ（, 区切り）<input type="text" data-f="tags" value="${esc(q.tags.join(','))}" placeholder="例：史料問題, 正誤"></label></div>
+    <div class="chips">${eraChips(q,'dera')}</div>
+    <p class="sug">${q.lessons.length?'近い講：'+lessonSug(q):(q.eras.length?'':'自動で時代を判定できませんでした。選んでください。')}</p>
+    ${q.img.map(s=>`<img class="pimg" src="${s}" alt="">`).join('')}
+    <p class="meta">図や地図はこの枠をクリックしてから画像を貼り付け（Ctrl+V）できます。</p>
+  </div>`).join(''):'';
+}
+$('drafts').addEventListener('input',e=>{const c=e.target.closest('[data-d]');if(!c)return;const q=drafts.find(x=>x.id===c.dataset.d),f=e.target.dataset.f;if(!q||!f)return;
+  if(f==='tags')q.tags=e.target.value.split(/[,、]/).map(s=>s.trim()).filter(Boolean);else q[f]=e.target.value;
+  if(f==='text'){clearTimeout(q._t);q._t=setTimeout(()=>{const cl=classify(q.subj,q.text);q.lessons=cl.lessons;c.querySelector('.sug').innerHTML=q.lessons.length?'近い講：'+lessonSug(q):'';},400);}});
+$('drafts').addEventListener('click',e=>{
+  const ch=e.target.closest('[data-dera]');if(ch){const q=drafts.find(x=>x.id===ch.dataset.dera),g=ch.dataset.era;q.eras=q.eras.includes(g)?q.eras.filter(x=>x!==g):[...q.eras,g];ch.setAttribute('aria-pressed',q.eras.includes(g));return;}
+  const d=e.target.closest('[data-drop]');if(d){drafts=drafts.filter(x=>x.id!==d.dataset.drop);renderDrafts();return;}
+  const m=e.target.closest('[data-merge]');if(m){const i=+m.dataset.merge,a=drafts[i-1],b=drafts[i];a.text+='\n'+b.text;a.answer=[a.answer,b.answer].filter(Boolean).join(' / ');a.img.push(...b.img);const c=classify(a.subj,a.text);a.eras=[...new Set([...a.eras,...b.eras])];a.lessons=c.lessons;drafts.splice(i,1);renderDrafts();}
+});
+let pasteTarget=null;
+document.addEventListener('click',e=>{pasteTarget=e.target.closest('[data-d],[data-b]');});
+document.addEventListener('paste',e=>{
+  if(!pasteTarget)return;const item=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(!item)return;e.preventDefault();
+  const r=new FileReader();r.onload=async()=>{const url=await shrink(r.result);
+    if(pasteTarget.dataset.d){const q=drafts.find(x=>x.id===pasteTarget.dataset.d);q.img.push(url);renderDrafts();}
+    else{const q=Q.find(x=>x.id===pasteTarget.dataset.b);q.img.push(url);await DB.put([q]);renderBank();}};
+  r.readAsDataURL(item.getAsFile());
+});
+function shrink(src){return new Promise(ok=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1400/im.width);const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85));};im.src=src;});}
+$('saveDrafts').onclick=async()=>{
+  const none=drafts.filter(q=>!q.eras.length).length;
+  if(none&&!confirm(`時代が選ばれていない問題が${none}問あります。このまま追加しますか？（あとで一覧から直せます）`))return;
+  drafts.forEach(q=>delete q._t);await DB.put(drafts);await reload();
+  alert(`${drafts.length}問をストックに追加しました。`);drafts=[];renderDrafts();$('raw').value='';
+};
+$('clearDrafts').onclick=()=>{drafts=[];renderDrafts();};
+
+/* ---------- 一覧 ---------- */
+let bEra=new Set();
+function renderBank(){
+  const subj=$('bSubj').value,s=SUBJ[subj];
+  const srcs=[...new Set(Q.filter(q=>q.subj===subj).map(q=>q.src).filter(Boolean))].sort();
+  const cur=$('bSrc').value;$('bSrc').innerHTML='<option value="">すべて</option>'+srcs.map(x=>`<option${x===cur?' selected':''}>${esc(x)}</option>`).join('');
+  const cnt=g=>Q.filter(q=>q.subj===subj&&(g==='未分類'?!q.eras.length:q.eras.includes(g))).length;
+  $('bEras').innerHTML=[...(s?.groups||[]),'未分類'].map(g=>{const n=cnt(g);return n?`<button class="chip" data-be="${esc(g)}" aria-pressed="${bEra.has(g)}">${esc(g)} <span class="meta">${n}</span></button>`:''}).join('')||'<span class="meta">まだ問題がありません。</span>';
+  const kw=$('bq').value.trim(),src=$('bSrc').value;
+  const list=Q.filter(q=>q.subj===subj&&(!src||q.src===src)&&(!kw||(q.text+q.answer+q.tags.join()).includes(kw))&&(!bEra.size||[...bEra].some(g=>g==='未分類'?!q.eras.length:q.eras.includes(g))));
+  $('bCount').textContent=`${list.length}問`;
+  $('bList').innerHTML=list.length?list.slice(0,300).map(q=>`
+  <div class="card" data-b="${q.id}">
+    <div class="row" style="justify-content:space-between">
+      <span>${q.eras.map(g=>`<span class="tag era">${esc(g)}</span>`).join('')}${q.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}<span class="meta">${esc(q.src)}${q.used.length?`　使用：${q.used.map(esc).join('、')}`:''}</span></span>
+      <span class="row"><button class="btn s g" data-edit="${q.id}">時代を直す</button><button class="btn s r" data-del="${q.id}">削除</button></span>
+    </div>
+    <div class="q">${esc(q.text)}</div>${q.img.map(s=>`<img src="${s}" alt="">`).join('')}
+    ${q.answer?`<details><summary>解答</summary>${esc(q.answer)}</details>`:''}
+    <div class="chips" data-erabox hidden style="margin-top:8px">${eraChips(q,'bera')}</div>
+  </div>`).join(''):'<p class="empty">条件に合う問題がありません。</p>';
+}
+['bSubj','bSrc'].forEach(id=>$(id).onchange=()=>{if(id==='bSubj')bEra.clear();renderBank();});$('bq').oninput=renderBank;
+$('v-bank').addEventListener('click',async e=>{
+  const c=e.target.closest('[data-be]');if(c){const g=c.dataset.be;bEra.has(g)?bEra.delete(g):bEra.add(g);renderBank();return;}
+  const ed=e.target.closest('[data-edit]');if(ed){const b=ed.closest('.card').querySelector('[data-erabox]');b.hidden=!b.hidden;return;}
+  const be=e.target.closest('[data-bera]');if(be){const q=Q.find(x=>x.id===be.dataset.bera),g=be.dataset.era;q.eras=q.eras.includes(g)?q.eras.filter(x=>x!==g):[...q.eras,g];be.setAttribute('aria-pressed',q.eras.includes(g));await DB.put([q]);
+    const t=be.closest('.card').querySelector('.row>span');t.querySelectorAll('.era').forEach(x=>x.remove());t.insertAdjacentHTML('afterbegin',q.eras.map(g=>`<span class="tag era">${esc(g)}</span>`).join(''));return;}
+  const d=e.target.closest('[data-del]');if(d&&confirm('この問題を削除しますか？')){await DB.del(d.dataset.del);await reload();renderBank();}
+});
+
+/* ---------- テスト作成 ---------- */
+let mEra=new Set(),mLes=new Set(),picked=[];
+function pool(){const subj=$('mSubj').value;return Q.filter(q=>q.subj===subj&&q.eras.some(g=>mEra.has(g))&&(!mLes.size||q.lessons.some(id=>mLes.has(id))));}
+function renderMake(){
+  const s=SUBJ[$('mSubj').value];
+  $('mEras').innerHTML=(s?.groups||[]).map(g=>{const n=Q.filter(q=>q.subj===$('mSubj').value&&q.eras.includes(g)).length;return `<button class="chip" data-me="${esc(g)}" aria-pressed="${mEra.has(g)}" ${n?'':'disabled style="opacity:.45"'}>${esc(g)} <span class="meta">${n}</span></button>`}).join('');
+  const ls=(s?.lessons||[]).filter(l=>mEra.has(l.g));
+  $('mLessons').innerHTML=ls.length?ls.map(l=>`<button class="chip" data-ml="${l.id}" aria-pressed="${mLes.has(l.id)}">${esc(l.label)} ${esc(l.title)}</button>`).join(''):'<span class="meta">先に時代を選んでください。</span>';
+  $('mAvail').textContent=mEra.size?`範囲内の問題：${pool().length}問`:'';
+}
+$('mSubj').onchange=()=>{mEra.clear();mLes.clear();renderMake();};
+$('v-make').addEventListener('click',e=>{
+  const c=e.target.closest('[data-me]');if(c){const g=c.dataset.me;mEra.has(g)?mEra.delete(g):mEra.add(g);renderMake();return;}
+  const l=e.target.closest('[data-ml]');if(l){const id=l.dataset.ml;mLes.has(id)?mLes.delete(id):mLes.add(id);renderMake();return;}
+  const sw=e.target.closest('[data-swap]');if(sw){swap(+sw.dataset.swap);return;}
+  const rm=e.target.closest('[data-rm]');if(rm){picked.splice(+rm.dataset.rm,1);renderPicked();return;}
+  const up=e.target.closest('[data-up]');if(up){const i=+up.dataset.up;if(i>0){[picked[i-1],picked[i]]=[picked[i],picked[i-1]];renderPicked();}}
+});
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+function choose(cands,n){
+  cands=shuffle([...cands]);
+  if($('mHow').value==='fresh')cands.sort((a,b)=>a.used.length-b.used.length);
+  // 時代がかたよらないよう、時代ごとに順番に取る
+  const by=new Map();for(const q of cands){const g=q.eras.find(x=>mEra.has(x));(by.get(g)||by.set(g,[]).get(g)).push(q);}
+  const out=[];const lists=[...by.values()];while(out.length<n&&lists.some(x=>x.length))for(const x of lists){if(x.length&&out.length<n)out.push(x.shift());}
+  const order=SUBJ[$('mSubj').value]?.groups||[];
+  return out.sort((a,b)=>order.indexOf(a.eras.find(x=>mEra.has(x)))-order.indexOf(b.eras.find(x=>mEra.has(x))));
+}
+$('pick').onclick=()=>{
+  if(!mEra.size){alert('テスト範囲の時代を選んでください。');return;}
+  const p=pool(),n=Math.max(1,+$('mN').value||10);
+  if(!p.length){alert('範囲内の問題がありません。');return;}
+  picked=choose(p,n);if(picked.length<n)alert(`範囲内の問題が${p.length}問しかないため、${picked.length}問を選びました。`);
+  renderPicked();
+};
+function swap(i){const ids=new Set(picked.map(q=>q.id));const rest=pool().filter(q=>!ids.has(q.id));if(!rest.length){alert('入れ替えられる問題がもうありません。');return;}
+  const c=$('mHow').value==='fresh'?shuffle(rest).sort((a,b)=>a.used.length-b.used.length)[0]:rest[Math.random()*rest.length|0];picked[i]=c;renderPicked();}
+function renderPicked(){
+  $('mActs').hidden=!picked.length;
+  $('mPicked').innerHTML=picked.map((q,i)=>`<div class="card picked">
+    <div class="row" style="justify-content:space-between"><span><b>${i+1}.</b> ${q.eras.map(g=>`<span class="tag era">${esc(g)}</span>`).join('')}<span class="meta">${esc(q.src)}${q.used.length?`　使用${q.used.length}回`:''}</span></span>
+    <span class="row"><button class="btn s g" data-up="${i}">↑</button><button class="btn s g" data-swap="${i}">別の問題にする</button><button class="btn s r" data-rm="${i}">外す</button></span></div>
+    <div class="q">${esc(q.text)}</div>${q.img.map(s=>`<img src="${s}" alt="">`).join('')}</div>`).join('');
+  renderPaper();
+}
+const stripNo=t=>t.replace(HEAD.auto,'').replace(/^\s+/,'');
+function renderPaper(){
+  const p=$('paper');p.hidden=!picked.length;if(!picked.length)return;
+  p.innerHTML=`<h3>${esc($('mTitle').value)}</h3><p style="text-align:right">　年　　組　　番　氏名＿＿＿＿＿＿＿＿＿＿</p>`+
+    picked.map((q,i)=>`<div class="pq"><b>問${i+1}</b>　<span class="q">${esc(stripNo(q.text))}</span>${q.img.map(s=>`<img class="pimg" src="${s}" alt="">`).join('')}<div class="src">（${esc(q.src||'出典不明')}）</div></div>`).join('')+
+    `<div class="ans"><b>解答</b><ol>${picked.map(q=>`<li>${esc(q.answer||'（未入力）')}</li>`).join('')}</ol></div>`;
+}
+$('mTitle').oninput=renderPaper;
+$('mPrint').onclick=()=>window.print();
+$('mUsed').onclick=async()=>{const t=$('mTitle').value+' '+new Date().toLocaleDateString('ja-JP');picked.forEach(q=>q.used.push(t));await DB.put(picked);alert('使用済みとして記録しました。次回から「まだ使っていない問題を優先」で後回しになります。');renderPicked();};
+$('mCopy').onclick=async()=>{const t=`${$('mTitle').value}\n\n`+picked.map((q,i)=>`問${i+1}　${stripNo(q.text)}\n（${q.src}）`).join('\n\n')+'\n\n【解答】\n'+picked.map((q,i)=>`問${i+1}　${q.answer}`).join('\n');
+  try{await navigator.clipboard.writeText(t);alert('コピーしました。');}catch(e){prompt('コピーしてください',t);}};
+
+/* ---------- データ管理 ---------- */
+$('exp').onclick=()=>{const b=new Blob([JSON.stringify({v:1,questions:Q},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`mondai-${new Date().toISOString().slice(0,10)}.json`;a.click();};
+$('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());const list=(d.questions||d).filter(q=>q&&q.id&&typeof q.text==='string');
+  list.forEach(q=>{q.eras=q.eras||[];q.lessons=q.lessons||[];q.img=q.img||[];q.tags=q.tags||[];q.used=q.used||[];q.answer=q.answer||'';q.src=q.src||'';q.subj=q.subj||'nihonshi';q.created=q.created||Date.now();});
+  await DB.put(list);await reload();alert(`${list.length}問を読み込みました（同じ問題は上書き）。`);show('data');}catch(err){alert('読み込めませんでした：'+err.message);}e.target.value='';};
+$('wipe').onclick=async()=>{if(!confirm('保存されているすべての問題を削除します。先に「書き出す」で控えを取ることをおすすめします。削除しますか？'))return;await DB.clear();await reload();show('data');};
+
+(async()=>{await loadSubjects();await reload();})();
+</script>
+</body>
+</html>
