@@ -200,7 +200,7 @@ function featured(key){
   const s=S[key],ls=ordered(key);if(!ls.length)return null;
   const last=store.get('rp-last');
   const seen=last&&ls.find(l=>l.id===last.id);
-  if(key==='nihonshi'){const l=ls.reduce((a,b)=>(b.date||'')>(a.date||'')||((b.date||'')===(a.date||'')&&b.no>a.no)?b:a);return {l,label:'いちばん新しいプリント'};}
+  if(key==='nihonshi'){const l=ls.filter(x=>!x.ref).reduce((a,b)=>(b.date||'')>(a.date||'')||((b.date||'')===(a.date||'')&&b.no>a.no)?b:a);return {l,label:'いちばん新しいプリント'};}
   return seen?{l:seen,label:'前回見ていた講'}:{l:ls[0],label:'はじめから'};
 }
 
@@ -216,7 +216,7 @@ function render(key){
   $('grade').textContent=s.grade;$('subject').textContent=s.name;
   document.title=`${s.name}｜宮川の授業資料`;
   const ls=ordered(key),slides=ls.filter(l=>l.s).length,sn=seen(),done=ls.filter(l=>sn[l.id]).length;
-  $('count').innerHTML=ls.length?`プリント<b>${ls.length}</b>講${slides?`・スライド<b>${slides}</b>講分`:''}${done?`　<span>見返した講 <b>${done}</b></span>`:''}`:'';
+  $('count').innerHTML=ls.length?`プリント<b>${ls.filter(l=>!l.ref).length}</b>講${slides?`・スライド<b>${slides}</b>講分`:''}${done?`　<span>見返した講 <b>${done}</b></span>`:''}`:'';
   const f=featured(key);
   if(f){
     const l=f.l;
@@ -228,7 +228,7 @@ function render(key){
   $('bandTitle').textContent=s.groupTitle;
   $('band').className='band'+(s.groupNames?' wide':'');
   const count=g=>ls.filter(l=>l.g===g).length;
-  $('band').innerHTML=s.groups.map((g,i)=>{const n=esc(s.groupNames?.[g]||g);return count(g)?`<a href="#${key}" data-grp="${i}">${n}<b>${count(g)}講</b></a>`:`<span>${n}</span>`}).join('');
+  $('band').innerHTML=s.groups.map((g,i)=>{const n=esc(s.groupNames?.[g]||g);return count(g)?`<a href="#${key}" data-grp="${i}">${n}<b>${count(g)}${s.units?.[g]||'講'}</b></a>`:`<span>${n}</span>`}).join('');
   chips();$('q').value='';list();
   $('pdfFoot').textContent='印刷したいときは、プリントやスライドを開いて右上の「PDFで開く」から印刷できます。';
 }
@@ -255,7 +255,7 @@ function list(){
   const grp=s.groups.filter(g=>ls.some(l=>l.g===g));
   const tagH=l=>(l.sel||[]).map(t=>`<span class="tag">${t==='J'?'日本史':'世界史'}</span>`).join('');
   const seenH=l=>{const v=sn[l.id];if(!v)return'';return `<span class="seen">${v.p&&v.s?'プリント・スライドを見た':v.s?'スライドを見た':'プリントを見た'}</span>`};
-  $('list').innerHTML=grp.length?grp.map(g=>{const i=s.groups.indexOf(g),items=ls.filter(l=>l.g===g);return `<div class="group" id="g-${i}"><h3>${esc(s.groupNames?.[g]||g)}<small>${items.length}講</small></h3>${items.map(l=>`<div class="row"><div class="no">${esc(l.label)}</div><div><p class="t">${esc(l.title)}${isNew(l.date)?'<span class="new">新着</span>':''}${seenH(l)}</p><p class="d">${tagH(l)}${l.date?fmt(l.date)+'更新・':''}プリント${l.p}ページ${l.s?`・スライド${l.s}枚`:''}</p>${hits[l.id]?`<p class="snip">${hits[l.id]}</p>`:''}</div><div class="acts"><button class="btn" type="button" data-open="${l.id}">プリント</button>${l.s?`<button class="btn ghost" type="button" data-open="${l.id}-s">スライド</button>`:cur==='nihonshi'?'<button class="btn ghost" type="button" disabled>スライドは授業後</button>':''}</div></div>`).join('')}</div>`}).join(''):`<p class="none">${q?`「${esc(q)}」が出てくる講は見つかりませんでした。${q&&!IDX?'（検索の準備中…）':''}`:'この条件に合う講はありません。'}</p>`;
+  $('list').innerHTML=grp.length?grp.map(g=>{const i=s.groups.indexOf(g),items=ls.filter(l=>l.g===g);return `<div class="group" id="g-${i}"><h3>${esc(s.groupNames?.[g]||g)}<small>${items.length}${s.units?.[g]||'講'}</small></h3>${items.map(l=>`<div class="row"><div class="no">${esc(l.label)}</div><div><p class="t">${esc(l.title)}${isNew(l.date)?'<span class="new">新着</span>':''}${seenH(l)}</p><p class="d">${tagH(l)}${l.date?fmt(l.date)+'更新・':''}プリント${l.p}ページ${l.s?`・スライド${l.s}枚`:''}</p>${hits[l.id]?`<p class="snip">${hits[l.id]}</p>`:''}</div><div class="acts"><button class="btn" type="button" data-open="${l.id}">プリント</button>${l.s?`<button class="btn ghost" type="button" data-open="${l.id}-s">スライド</button>`:cur==='nihonshi'&&!l.ref?'<button class="btn ghost" type="button" disabled>スライドは授業後</button>':''}</div></div>`).join('')}</div>`}).join(''):`<p class="none">${q?`「${esc(q)}」が出てくる講は見つかりませんでした。${q&&!IDX?'（検索の準備中…）':''}`:'この条件に合う講はありません。'}</p>`;
 }
 
 let V=null,zoom=1,lastFocus=null,io=null;
