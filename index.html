@@ -112,6 +112,7 @@ a{color:inherit}button,input{font:inherit}
 .row .t{font-size:18px;font-weight:700;line-height:1.4;margin:0}
 .row .d{font-size:14px;color:var(--sub);margin:2px 0 0}
 .row .btn{padding:0 14px}
+.row.lock .t,.row.lock .no{color:var(--sub)}
 .new{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:var(--red);border:1px solid var(--red);border-radius:3px;padding:0 6px;vertical-align:2px}
 .none{color:var(--sub);padding:24px 0}
 .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:3px;padding:0 6px;margin-right:6px;vertical-align:1px;border:1px solid var(--line);color:var(--sub)}
@@ -200,7 +201,7 @@ function featured(key){
   const s=S[key],ls=ordered(key);if(!ls.length)return null;
   const last=store.get('rp-last');
   const seen=last&&ls.find(l=>l.id===last.id);
-  if(key==='nihonshi'){const l=ls.filter(x=>!x.ref).reduce((a,b)=>(b.date||'')>(a.date||'')||((b.date||'')===(a.date||'')&&b.no>a.no)?b:a);return {l,label:'いちばん新しいプリント'};}
+  if(key==='nihonshi'){const op=ls.filter(x=>!x.ref&&!x.lock);if(!op.length){const r=ls.find(x=>x.ref);return r?{l:r,label:'まずはここから'}:null;}const l=op.reduce((a,b)=>b.no>a.no?b:a);return {l,label:'前回の授業のプリント'};}
   return seen?{l:seen,label:'前回見ていた講'}:{l:ls[0],label:'はじめから'};
 }
 
@@ -216,7 +217,8 @@ function render(key){
   $('grade').textContent=s.grade;$('subject').textContent=s.name;
   document.title=`${s.name}｜宮川の授業資料`;
   const ls=ordered(key),slides=ls.filter(l=>l.s).length,sn=seen(),done=ls.filter(l=>sn[l.id]).length;
-  $('count').innerHTML=ls.length?`プリント<b>${ls.filter(l=>!l.ref).length}</b>講${slides?`・スライド<b>${slides}</b>講分`:''}${done?`　<span>見返した講 <b>${done}</b></span>`:''}`:'';
+  const pub=ls.filter(l=>!l.ref&&!l.lock).length,tot=ls.filter(l=>!l.ref).length;
+  $('count').innerHTML=ls.length?`${pub<tot?'公開中のプリント':'プリント'}<b>${pub}</b>講${pub<tot?`（全${tot}講）`:''}${slides?`・スライド<b>${slides}</b>講分`:''}${done?`　<span>見返した講 <b>${done}</b></span>`:''}`:'';
   const f=featured(key);
   if(f){
     const l=f.l;
@@ -255,19 +257,19 @@ function list(){
   const grp=s.groups.filter(g=>ls.some(l=>l.g===g));
   const tagH=l=>(l.sel||[]).map(t=>`<span class="tag">${t==='J'?'日本史':'世界史'}</span>`).join('');
   const seenH=l=>{const v=sn[l.id];if(!v)return'';return `<span class="seen">${v.p&&v.s?'プリント・スライドを見た':v.s?'スライドを見た':'プリントを見た'}</span>`};
-  $('list').innerHTML=grp.length?grp.map(g=>{const i=s.groups.indexOf(g),items=ls.filter(l=>l.g===g);return `<div class="group" id="g-${i}"><h3>${esc(s.groupNames?.[g]||g)}<small>${items.length}${s.units?.[g]||'講'}</small></h3>${items.map(l=>`<div class="row"><div class="no">${esc(l.label)}</div><div><p class="t">${esc(l.title)}${isNew(l.date)?'<span class="new">新着</span>':''}${seenH(l)}</p><p class="d">${tagH(l)}${l.date?fmt(l.date)+'更新・':''}プリント${l.p}ページ${l.s?`・スライド${l.s}枚`:''}</p>${hits[l.id]?`<p class="snip">${hits[l.id]}</p>`:''}</div><div class="acts"><button class="btn" type="button" data-open="${l.id}">プリント</button>${l.s?`<button class="btn ghost" type="button" data-open="${l.id}-s">スライド</button>`:cur==='nihonshi'&&!l.ref?'<button class="btn ghost" type="button" disabled>スライドは授業後</button>':''}</div></div>`).join('')}</div>`}).join(''):`<p class="none">${q?`「${esc(q)}」が出てくる講は見つかりませんでした。${q&&!IDX?'（検索の準備中…）':''}`:'この条件に合う講はありません。'}</p>`;
+  $('list').innerHTML=grp.length?grp.map(g=>{const i=s.groups.indexOf(g),items=ls.filter(l=>l.g===g);return `<div class="group" id="g-${i}"><h3>${esc(s.groupNames?.[g]||g)}<small>${items.length}${s.units?.[g]||'講'}</small></h3>${items.map(l=>l.lock?`<div class="row lock"><div class="no">${esc(l.label)}</div><div><p class="t">${esc(l.title)}</p><p class="d">授業のあとで見られるようになります</p></div><div class="acts"><button class="btn ghost" type="button" disabled>授業後に公開</button></div></div>`:`<div class="row"><div class="no">${esc(l.label)}</div><div><p class="t">${esc(l.title)}${isNew(l.date)?'<span class="new">新着</span>':''}${seenH(l)}</p><p class="d">${tagH(l)}${l.date?fmt(l.date)+'更新・':''}プリント${l.p}ページ${l.s?`・スライド${l.s}枚`:''}</p>${hits[l.id]?`<p class="snip">${hits[l.id]}</p>`:''}</div><div class="acts"><button class="btn" type="button" data-open="${l.id}">プリント</button>${l.s?`<button class="btn ghost" type="button" data-open="${l.id}-s">スライド</button>`:cur==='nihonshi'&&!l.ref?'<button class="btn ghost" type="button" disabled>スライドは授業後</button>':''}</div></div>`).join('')}</div>`}).join(''):`<p class="none">${q?`「${esc(q)}」が出てくる講は見つかりませんでした。${q&&!IDX?'（検索の準備中…）':''}`:'この条件に合う講はありません。'}</p>`;
 }
 
 let V=null,zoom=1,lastFocus=null,io=null;
 const ZOOMS=[1,1.5,2,3];
 function openViewer(id,mode){
-  const l=all.find(x=>x.id===id);if(!l)return;
+  const l=all.find(x=>x.id===id);if(!l||l.lock)return;
   if(mode==='s'&&!l.s)mode='p';
   const key=subjOf(l);if(key!==cur)render(key);
   if(!V)lastFocus=document.activeElement;
   V={l,mode};store.set('rp-last',{id:l.id});{const sn=seen();sn[l.id]=Object.assign(sn[l.id]||{},{[mode]:1});store.set('rp-seen',sn);}
   $('vpdf').hidden=false;$('vpdf').href=file(l,mode);
-  const ls=ordered(key),i=ls.indexOf(l),prev=ls[i-1],next=ls[i+1];
+  const ls=ordered(key).filter(x=>!x.lock),i=ls.indexOf(l),prev=ls[i-1],next=ls[i+1];
   $('vtitle').innerHTML=`${esc(l.label)}　${esc(l.title)}<small>${esc(S[key].name)}・${mode==='s'?`スライド${l.s}枚`:`プリント${l.p}ページ`}</small>`;
   $('vmode').innerHTML=l.s?`<button class="btn" type="button" data-open="${l.id}" aria-pressed="${mode==='p'}">プリント</button><button class="btn" type="button" data-open="${l.id}-s" aria-pressed="${mode==='s'}">スライド</button>`:'';
   const n=mode==='s'?l.s:l.p,ratio=mode==='s'?'16 / 9':'210 / 297',maxw=mode==='s'?1100:900;
@@ -304,7 +306,7 @@ function route(){
   if(!S)return;
   const h=location.hash.slice(1),m=h.match(/^([a-z]\d+)(-s)?$/);
   if(S[h]&&S[h].lessons){if(V)closeViewer();render(h);}
-  else if(m&&all.some(l=>l.id===m[1]))openViewer(m[1],m[2]?'s':'p');
+  else if(m&&all.some(l=>l.id===m[1]&&!l.lock))openViewer(m[1],m[2]?'s':'p');
   else if(!V)render(cur);
 }
 document.addEventListener('click',e=>{
@@ -321,7 +323,7 @@ $('q').addEventListener('input',list);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeViewer();});
 window.addEventListener('hashchange',route);
 let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(fit,150)});ro.observe($('viewer'));
-fetch('data.json').then(r=>r.json()).then(d=>{S=d;all=Object.values(S).filter(s=>s&&s.lessons).flatMap(s=>s.lessons);route();})
+fetch('data.json').then(r=>r.json()).then(d=>{S=d;for(const k in S){const s=S[k];if(s&&s.lessons&&s.open!=null)s.lessons.forEach(l=>{l.lock=!l.ref&&l.no>s.open;});}all=Object.values(S).filter(s=>s&&s.lessons).flatMap(s=>s.lessons);route();})
   .catch(()=>{$('list').innerHTML='<p class="none">一覧を読み込めませんでした。ページを読み込み直してください。</p>';});
 }
 </script>
